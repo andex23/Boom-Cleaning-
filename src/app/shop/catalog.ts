@@ -7,3 +7,9 @@ export const bundles = [
 export const formatPrice = (price: number) => "₦" + price.toLocaleString("en-NG");
 
 export const deliveryPaymentNote = "Pay for the paste online. Pay the delivery fee when your order arrives.";
+
+export const deliveryAreas = [
+  { name: "Kubwa", fee: 2000 },
+  { name: "Gwarinpa", fee: 3500 },
+  { name: "Other locations", fee: 5000 },
+] as const;
