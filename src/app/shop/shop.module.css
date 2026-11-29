@@ -32,18 +32,15 @@
 .fields button:disabled { opacity: .7; }
 
 .picker { position: relative; color: var(--ink); }
-.picker > button {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px;
-  margin-top: 6px; padding: 10px 14px; text-align: left; font: inherit;
-  background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm); cursor: pointer;
-}
-.picker > button span { flex: 1; }
+.areaInput { position: relative; margin-top: 6px; }
+.areaInput input { min-height: 52px; padding-right: 90px; }
+.areaInput input:focus { outline: 2px solid var(--brand); }
+.areaInput strong, .areaInput svg { position: absolute; top: 50%; pointer-events: none; color: var(--brand); }
+.areaInput strong { right: 38px; transform: translateY(-50%); }
+.areaInput svg { right: 14px; transform: translateY(-50%) rotate(90deg); }
 .picker strong { color: var(--brand); font-variant-numeric: tabular-nums; }
-.picker > button svg { transform: rotate(90deg); color: var(--brand); }
-.picker > button[aria-expanded="true"] svg { transform: rotate(-90deg); }
-.picker > button:focus-visible, .picker > button[aria-expanded="true"] { outline: 2px solid var(--brand); outline-offset: 1px; }
 .picker ul {
+  max-height: min(280px, 36dvh); overflow-y: auto; overscroll-behavior: contain;
   position: absolute; z-index: 3; top: 100%; inset-inline: 0; margin: 6px 0 0; padding: 6px;
   list-style: none; border: 1px solid var(--line-strong); border-radius: var(--radius);
   background: var(--surface); box-shadow: var(--shadow);
