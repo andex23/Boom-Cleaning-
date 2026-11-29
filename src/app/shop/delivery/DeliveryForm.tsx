@@ -2,16 +2,23 @@
 
 import { useState, type FormEvent } from "react";
 import { deliveryAreas, formatPrice } from "../catalog";
+import { AreaPicker } from "./AreaPicker";
 import styles from "../shop.module.css";
 
 export function DeliveryForm({ quantity, price }: { quantity: number; price: string }) {
   const [areaName, setAreaName] = useState("");
+  const [areaMissing, setAreaMissing] = useState(false);
   const area = deliveryAreas.find(item => item.name === areaName);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
+    if (!area) {
+      setAreaMissing(true);
+      event.currentTarget.querySelector<HTMLButtonElement>("#delivery-area")?.focus();
+      return;
+    }
     const body = new FormData(event.currentTarget);
     setBusy(true);
     setError("");
@@ -31,12 +38,10 @@ export function DeliveryForm({ quantity, price }: { quantity: number; price: str
     <label>Full name<input name="name" autoComplete="name" required maxLength={100} /></label>
     <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
     <label>Phone number<input name="phone" type="tel" autoComplete="tel" required minLength={7} maxLength={25} /></label>
-    <label>Delivery area
-      <select name="deliveryArea" required value={areaName} onChange={event => setAreaName(event.target.value)}>
-        <option value="" disabled>Select your delivery area</option>
-        {deliveryAreas.map(item => <option key={item.name} value={item.name}>{item.name} · {formatPrice(item.fee)}</option>)}
-      </select>
-    </label>
+    <AreaPicker value={areaName} invalid={areaMissing} onChange={name => {
+      setAreaName(name);
+      setAreaMissing(false);
+    }} />
     <label>Street address<input name="address" autoComplete="street-address" placeholder="House number, street and area" required maxLength={250} /></label>
     <label>City or town<input name="city" autoComplete="address-level2" required maxLength={100} /></label>
     <label>State or FCT<input name="state" autoComplete="address-level1" required maxLength={100} /></label>
