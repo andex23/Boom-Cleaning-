@@ -55,3 +55,10 @@
 .picker li[data-active="true"] { background: var(--brand-wash); }
 .mark { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 1px solid var(--line-strong); }
 .picker li[aria-selected="true"] .mark { background: var(--brand); color: white; border-color: var(--brand); }
+
+.summary { padding: 18px; background: var(--brand-wash); border-radius: var(--radius); }
+.summary h2 { margin: 0 0 14px; font-size: 20px; }
+.summary dl { display: grid; gap: 10px; margin: 0; }
+.summary dl > div { display: flex; justify-content: space-between; gap: 16px; }
+.summary dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.summary .total { padding-top: 12px; border-top: 1px solid var(--line-strong); font-weight: 700; }

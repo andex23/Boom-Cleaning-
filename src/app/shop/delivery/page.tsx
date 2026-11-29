@@ -20,7 +20,7 @@ export default async function DeliveryPage({ searchParams }: { searchParams: Pro
       <h1>Delivery details</h1>
       <p>Boom Cleaning Paste · {bundle.quantity} {bundle.quantity === 1 ? "tub" : "tubs"} · <strong>{formatPrice(bundle.price)}</strong></p>
       <p>{deliveryPaymentNote}</p>
-      <DeliveryForm quantity={bundle.quantity} price={formatPrice(bundle.price)} />
+      <DeliveryForm quantity={bundle.quantity} price={bundle.price} />
     </main>
     <SiteFooter />
   </>;

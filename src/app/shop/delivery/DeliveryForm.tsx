@@ -5,7 +5,7 @@ import { deliveryAreas, formatPrice } from "../catalog";
 import { AreaPicker } from "./AreaPicker";
 import styles from "../shop.module.css";
 
-export function DeliveryForm({ quantity, price }: { quantity: number; price: string }) {
+export function DeliveryForm({ quantity, price }: { quantity: number; price: number }) {
   const [areaName, setAreaName] = useState("");
   const [areaMissing, setAreaMissing] = useState(false);
   const area = deliveryAreas.find(item => item.name === areaName);
@@ -46,8 +46,15 @@ export function DeliveryForm({ quantity, price }: { quantity: number; price: str
     <label>City or town<input name="city" autoComplete="address-level2" required maxLength={100} /></label>
     <label>State or FCT<input name="state" autoComplete="address-level1" required maxLength={100} /></label>
     <label>Delivery instructions (optional)<textarea name="instructions" placeholder="Landmark or directions for the rider" rows={2} maxLength={300} /></label>
-    <div aria-live="polite">{area && <>Delivery fee on arrival: <strong>{formatPrice(area.fee)}</strong></>}</div>
+    <section className={styles.summary} aria-labelledby="summary-heading">
+      <h2 id="summary-heading">Order summary</h2>
+      <dl aria-live="polite" aria-atomic="true">
+        <div><dt>Paste · pay online</dt><dd>{formatPrice(price)}</dd></div>
+        <div><dt>Delivery · pay on arrival</dt><dd>{area ? formatPrice(area.fee) : "Select an area"}</dd></div>
+        <div className={styles.total}><dt>Order total</dt><dd>{area ? formatPrice(price + area.fee) : "—"}</dd></div>
+      </dl>
+    </section>
     {error && <p role="alert">{error}</p>}
-    <button type="submit" disabled={busy}>{busy ? "Opening payment page…" : `Pay ${price}`}</button>
+    <button type="submit" disabled={busy}>{busy ? "Opening payment page…" : `Pay ${formatPrice(price)}`}</button>
   </form>;
 }
