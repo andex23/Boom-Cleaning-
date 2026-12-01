@@ -60,8 +60,3 @@
 .summary dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .summary .total { padding-top: 12px; border-top: 1px solid var(--line-strong); font-weight: 700; }
 
-.methods { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
-.methods legend { margin-bottom: 8px; font-weight: 700; }
-.fields .methods label { display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); cursor: pointer; }
-.methods label:has(:checked) { background: var(--brand-wash); }
-.fields .methods input { width: auto; accent-color: var(--brand); }

@@ -3,8 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { flutterwave } from "@/features/payments/flutterwave";
 import { validFlutterwaveCheckout } from "@/features/payments/flutterwave-validation";
-import { createServiceRoleClient } from "@/lib/supabase/service";
-import { bundles, deliveryAreas, formatPrice } from "../catalog";
+import { bundles, deliveryAreas } from "../catalog";
 
 const deliverySchema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -28,26 +27,7 @@ export async function POST(request: Request) {
     const { email, name, phone, address, city, state, instructions } = customer.data;
     const method = form.get("method");
     const total = bundle.price + area.fee;
-    if (method === "delivery") {
-      const requestId = z.uuid().safeParse(form.get("requestId"));
-      if (!requestId.success) return NextResponse.json({ error: "Invalid order reference" }, { status: 400 });
-      const reference = `BOOM-COD-${requestId.data}`;
-      const notes = [
-        reference, `Boom Cleaning Paste · ${bundle.quantity} tub(s)`,
-        `Collect ${formatPrice(total)} on arrival (paste ${formatPrice(bundle.price)}, delivery ${formatPrice(area.fee)}).`,
-        name, phone, email, area.name, address, city, state, instructions,
-      ].filter(Boolean).join("\n");
-      const db = createServiceRoleClient();
-      const source = "SHOP — PAY ON DELIVERY";
-      const { error } = await db.from("leads").insert({ id: requestId.data, source, notes });
-      if (error) {
-        if (error.code !== "23505") throw error;
-        const prior = await db.from("leads").select("notes").eq("id", requestId.data).eq("source", source).maybeSingle();
-        if (prior.data?.notes !== notes) return NextResponse.json({ error: "Order reference already used" }, { status: 409 });
-      }
-      return NextResponse.json({ reference, total });
-    }
-    if (method !== "online") return NextResponse.json({ error: "Choose a payment method" }, { status: 400 });
+    if (method !== "online") return NextResponse.json({ error: "Online payment is required" }, { status: 400 });
     const reference = `BOOM-paste-${bundle.quantity}-${area.fee}-${randomUUID()}`;
     const session = await flutterwave("/payments", {
       tx_ref: reference, amount: total, currency: "NGN", customer: { email, name, phonenumber: phone },
