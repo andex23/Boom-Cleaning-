@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { deliveryAreas, formatPrice } from "../catalog";
 import { AreaPicker } from "./AreaPicker";
@@ -17,7 +19,7 @@ export function DeliveryForm({ quantity, price }: { quantity: number; price: num
     if (busy) return;
     if (!area) {
       setAreaMissing(true);
-      event.currentTarget.querySelector<HTMLButtonElement>("#delivery-area")?.focus();
+      event.currentTarget.querySelector<HTMLInputElement>("#delivery-area")?.focus();
       return;
     }
     const body = new FormData(event.currentTarget);
@@ -38,26 +40,46 @@ export function DeliveryForm({ quantity, price }: { quantity: number; price: num
   return <form method="post" action="/shop/checkout" onSubmit={submit} className={styles.fields}>
     <input type="hidden" name="method" value="online" />
     <input type="hidden" name="quantity" value={quantity} />
-    <label>Full name<input name="name" autoComplete="name" required maxLength={100} /></label>
-    <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
-    <label>Phone number<input name="phone" type="tel" autoComplete="tel" required minLength={7} maxLength={25} /></label>
-    <AreaPicker value={areaName} invalid={areaMissing} onChange={name => {
-      setAreaName(name);
-      setAreaMissing(false);
-    }} />
-    <label>Street address<input name="address" autoComplete="street-address" placeholder="House number, street and area" required maxLength={250} /></label>
-    <label>City or town<input name="city" autoComplete="address-level2" required maxLength={100} /></label>
-    <label>State or FCT<input name="state" autoComplete="address-level1" required maxLength={100} /></label>
-    <label>Delivery instructions (optional)<textarea name="instructions" placeholder="Landmark or directions for the rider" rows={2} maxLength={300} /></label>
+    <div className={styles.detailsPanel}>
+      <section aria-labelledby="address-heading">
+        <h2 id="address-heading">Delivery address</h2>
+        <AreaPicker value={areaName} invalid={areaMissing} onChange={name => {
+          setAreaName(name);
+          setAreaMissing(false);
+        }} />
+        <label>Street address<input name="address" autoComplete="street-address" placeholder="House number, street and area" required maxLength={250} /></label>
+        <div className={styles.addressPair}>
+          <label>City or town<input name="city" autoComplete="address-level2" required maxLength={100} /></label>
+          <label>State or FCT<input name="state" autoComplete="address-level1" defaultValue="FCT" required maxLength={100} /></label>
+        </div>
+        <details className={styles.instructions}>
+          <summary>Add delivery instructions (optional)</summary>
+          <label>Directions for the rider<textarea name="instructions" placeholder="Nearby landmark or gate number" rows={2} maxLength={300} /></label>
+        </details>
+      </section>
+      <section aria-labelledby="contact-heading">
+        <h2 id="contact-heading">Contact details</h2>
+        <label>Full name<input name="name" autoComplete="name" required maxLength={100} /></label>
+        <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
+        <label>Phone number<input name="phone" type="tel" autoComplete="tel" required minLength={7} maxLength={25} /></label>
+      </section>
+    </div>
     <section className={styles.summary} aria-labelledby="summary-heading">
       <h2 id="summary-heading">Order summary</h2>
+      <div className={styles.bundlePreview}>
+        <Image src="/images/boom-cleaning-paste.jpg" width={80} height={80} alt="" />
+        <div><strong>Boom Paste</strong>
+          <p>{quantity} {quantity === 1 ? "tub" : "tubs"} · 500 g each</p>
+          <Link href="/shop">Change bundle</Link>
+        </div>
+      </div>
       <dl aria-live="polite" aria-atomic="true">
-        <div><dt>Paste</dt><dd>{formatPrice(price)}</dd></div>
+        <div><dt>Subtotal</dt><dd>{formatPrice(price)}</dd></div>
         <div><dt>Delivery</dt><dd>{area ? formatPrice(area.fee) : "Select an area"}</dd></div>
-        <div className={styles.total}><dt>Order total</dt><dd>{area ? formatPrice(price + area.fee) : "—"}</dd></div>
+        <div className={styles.total}><dt>Order total</dt><dd>{total ? formatPrice(total) : "—"}</dd></div>
       </dl>
+      {error && <p role="alert">{error}</p>}
+      <button type="submit" disabled={busy} aria-busy={busy}>{busy ? "Processing…" : "Pay"}</button>
     </section>
-    {error && <p role="alert">{error}</p>}
-    <button type="submit" disabled={busy}>{busy ? "Processing…" : total ? `Pay ${formatPrice(total)} online` : "Pay online"}</button>
   </form>;
 }
