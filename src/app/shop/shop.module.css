@@ -59,4 +59,3 @@
 .summary dl > div { display: flex; justify-content: space-between; gap: 16px; }
 .summary dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 .summary .total { padding-top: 12px; border-top: 1px solid var(--line-strong); font-weight: 700; }
-
